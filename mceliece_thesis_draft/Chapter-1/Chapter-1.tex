@@ -16,49 +16,129 @@ Then append that output to the original message: $101\mathbf{0}$. Now, if the th
 
 The construction of these codes become increasingly complex to provide stronger levels of correction and detection. For the context of Classic McEliece, we will only look at binary codes like used in the example above.
 
+Much of the the rest of this chapter comes from Hill \cite{hill1986} and van Lint \cite{vanlint1999}. At the beginning of each section, relevant chapters will listed for reference.
+
 \section{Linear Codes}
 
-A binary linear $[n,k,d]$ code $C$ is a linear subspace of $V(n,2)$, a vector space of n-tuples with elements from $\mathbb{F}_2=\{0,1\}$, where $n$ is the code length, $k$ is the dimension of the subspace, and $d$ is the minimum distance between distinct codewords. 
+For further reading, refer to Chapter 5 of \cite{hill1986} and Chapter 3 of \cite{vanlint1999}.
+
+
+
+A binary linear $[n,k,d]$ code $C$ is a subspace the vector space $\mathbb{F}_2^n$, the set of binary words of length $n$ with entries from $\mathbb{F}_2=\{0,1\}$, where the elements of $C$ are called codewords and $d$ is the minimum Hamming distance between distinct codewords. The dimension of the subspace is $k$. 
 
 \textbf{Example 1.3.1:} A $[3,2,2]$ binary code can be defined with the following codewords:
 \[000, 110, 011, 101\]
-The generator matrix of a code, $G$, is a $k \times n$ matrix with rows that form a basis for the linear $[n,k]$ code.
+The generator matrix of a linear code, $C$, is a $k \times n$ matrix, $G$, whose rows form a basis for the $C$. Since $C$ is the row space of $G$, the matrix $G$ defines $C$. However, conversely, $G$ is not unique, but two generator matricies of $C$ differ by row operations.
 
 \textbf{Example 1.3.2:} For the code in $\bold{1.3.1}$, the associated generator matrix is:
 $$\begin {bmatrix}
 1 & 1 & 0 \\
 0 & 1 & 1
 \end{bmatrix}$$
-The parity-check matrix of a code, $H$, is a $n-k \times n$ matrix satisfying $GH^T=0$.
+The parity-check matrix of a code, $C$, is a $n-k \times n$ matrix satisfying $GH^T=0$. Like the generator matrix, the parity-check matrix also defines the code and is also the generator matrix of the dual code of $C$. For any $x \in C$, it must satisfy $xH^T = 0$.
 
-\textbf{Example 1.3.3:} The associated parity-check matrix is:
+\textbf{Example 1.3.3:} For the code in \textbf{1.3.1} The associated parity-check matrix is:
 $$\begin {bmatrix}
 1 $ 1 $ 1
 \end{bmatrix}$$
 
 Linear codes can detect up to $t = \lfloor\frac{(d-1)}{2} \rfloor$ errors. Any codeword, $x$, can be modified by some error vector $e$, so the recieved vector is $y = x + e$. Any word's syndrome, s, is defined as:
-\[s = Hy^T = H(x + e)^T = Hx^T + He^T = He^T \]
-with $Hx^T = 0$ because $GH^T=0$. Using this formulation shows that the syndrome of any word is dependent on only the error vector. Then, using an efficient decoding algorithm, $e$ can be recovered, allowing the recipient to compute:
+\[s = yH^T = (x+e)H^T = xH^T + eH^T = eH^T \]
+with $Hx^T = 0$ because $GH^T=0$. A key fact is that the syndrome of any word is dependent on only the error vector. Then, using an efficient decoding algorithm, such as syndrome decoding, $e$ can be recovered, allowing the recipient to compute:
 \[x = y - e\]
 
 Most of the types of codes used in code-based cryptography are types of linear codes, which each have their own decoding algorithms that are dependent on the algbraic construction of the code. In coding theory, this allows the code to correct more errors than the a basic linear code. 
-Without knowledge of the efficient decoding algorithm, finding the error vector of a word is extremely difficult to find. In particular, McEliece proved this generic decoding problem to be NP-complete. Code-based cryptography uses this provide security.
+Without knowledge of the efficient decoding algorithm, finding the error vector of a word is extremely difficult to find. In particular, McEliece proved this generic decoding problem to be NP-complete \cite{cryptoeprint:2026/1512}. Code-based cryptography uses this provide security.
 
-In practice, a sender takes their message and intentionally adds an error. The inteneded recipient then uses a hidden efficient decoding algorithm to undo the error. An attacker who sniffs the message has two options: find the error vector through generic decoding or find the secret algebraic structure of the code. 
+In a cryptosystem, a sender takes their message and intentionally adds an error. The inteneded recipient then uses a hidden efficient decoding algorithm to undo the error. An attacker who sniffs the message has two options: find the error vector through generic decoding or find the secret algebraic structure of the code. 
 
-\section{Cyclic Codes}
+\section{Binary Cyclic Codes}
 
-A linear code $C$ is cyclic if the cyclic shift of any codeword is also a codeword, i.e.
+For further reading, refer to Chapter 12 of \cite{hill1986} and Chapter 6 of \cite{vanlint1999}
+
+A code $C$ is cyclic if $C$ is a linear code and any cyclic shift of a codeword is also a codeword, i.e.
 \[a_0a_1 \cdots a_{n-1} \in C \Rightarrow a_{n-1}a_0a_1 \cdots a_{n-2} \in C\] 
 for $a_i \in \mathbb{F}_2$.
 
 \textbf{Example 1.4.1:} In actuality, the code in \textbf{Ex. 1.3.1} is cyclic:
 \[000, 110, 011, 101\]
 
-Let $\mathbb{F}_2[x]$ be the set of polynomials with coefficients from $\mathbb{F_2} 
+Cyclic codes are a base example of using an algebraic structure to construct a code. To do this, we will be drawing an isomorphism from the vectors to quotient ring of polynomials. 
+
+Let $\mathbb{F}_2[x]$ be a ring of polynomials with elements of $\mathbb{F}_2$ as coefficents. $\mathbb{F}_2$ is analogous in many ways to the ring of integers $\mathbb{Z}$. In the same way we can take the integers modulo some fixed integer n to get the ring, $\mathbb{Z}/n\mathbb{Z}$, we can do the same by taking $\mathbb{F}_2[x]$ modulo some fixed polynomial $f(x)$, denoted $\mathbb{F}_2[x]/f(x)$
+
+Using the polynomial division algorithm, we take any polynomial $a(x)$ in $\mathbb{F}_2[x]$ modulo $f(x)$ to find an unique polynomial $r(x)$ of degree less than deg $f(x)$. This is symbolized by
+\[ r(x) \equiv a(x) \bmod{f(x)} \]
+
+For reasons we will soon dive into, the ring $\mathbb{F}_2[x]/(x^n-1)$ will soon prove itself to be useful when working with cyclic codes.
+
+Let $f(x)$ be a polynomial in $\mathbb{F}_2[x]/(x^n-1)$ and let $\langle f(x) \rangle$ denote the subset of $\mathbb{F}_2[x]/(x^n-1)$ consisting of all the multiples of $f(x)$ modulo $x^n-1$. This is called the code generated by $f(x)$.
+
+$f(x)$ is reducible over F if there are $a(x), b(x) \in \mathbb{F}_2[x]$ such that $f(x) = a(x)b(x)$, where deg $a(x)$ and deg $b(x)$ are both smaller than deg f$(x)$. It is a crucial fact that over any field, $x^n - 1 = (x - 1)(x^{n-1} + x^{n-2} + \cdots + x + 1)$, making it reducible under $\mathbb{F}_2$.
 
 
-definition with polynomials
+
+Now tie back to cyclic codes...
+
+If C is ideal in the field thing and c(x), then xc(x) is also a codeword --> talk about the properties of ideals
+
+By the lattice isomorphism for rings, the number of ideals of  $\mathbb{F}_2[x]/(x^n-1)$ corresponds to the number of ideals containing $x^n-1$
+
+pivot this into a method for now enumerating the codes.
+
+
+Let $\mathbb{F}_2[x]/(x^n-1)$ be a quotient ring of polynomials. 
+
+
+
+
+For any $f(x) \in \mathbb{F}_2[x]/(x^n-1)$, the set $\langle f(x) \rangle$ is the code generated by $f(x)$, and $f(x)$ is the generator polynomial. The code then consists of all of the multiples of $f(x)$ modulo $x^n-1$. 
+
+
+
+
+
+\textbf{Example 1.4.2:} We can use these facts to find every binary cyclic code of length 3.
+\[
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Generator Polynomial} & \textbf{Code in $\mathbb{F}_2[x]/(x^3-1)$} & \textbf{Code in $\mathbb{F}_2^3$} \\
+\hline
+$1$ & All of $\mathbb{F}_2[x]/(x^3-1)$ & All of $\mathbb{F}_2^3$ \\
+$x + 1$ & \{$0, 1 + x, x + x^2, 1 + x^2$\} & \{000, 110, 011, 101\} \\
+$x^2 + x + 1$ & \{$0, 1 + x + x^2$\} & \{000, 111\} \\
+$x^3 - 1 \equiv 0$ & \{$0$\} & \{000\} \\
+\hline
+\end{tabular}
+\]
+From this formulaion, we can see that $\textbf{Ex. 1.4.1}$ is the code generated by $x+1$.
+
+For a cyclic code $C$ generated by the following polynomial:
+\[
+g(x)=g_0+g_1x+\cdots+g_rx^r
+\]
+of degree r. Then, the dimension of $C$ is $k = n-r$ and has the following generator matrix:
+\[
+G = \begin{bmatrix}
+g_0 & g_1 & g_2 & \cdots & g_r & 0 & 0 & \cdots & 0 \\
+0 & g_0 & g_1 & g_2 & \cdots & g_r & 0 & \cdots & 0 \\
+0 & 0 & g_0 & g_1 & g_2 & \cdots & g_r & \cdots & 0 \\
+\vdots & \vdots & & \ddots & & & \ddots & & \vdots \\
+0 & 0 & \cdots & 0 & g_0 & g_1 & g_2 & \cdots & g_r
+\end{bmatrix}
+\]
+Since $g(x)$ is a divisor of $x^n-1$, we have a check polynomial is $h(x)$ such that:
+\[x^n-1 = g(x)h(x)\]
+This leads us into the definition of the parity-check matrix of this code:
+\[
+H = \begin{bmatrix}
+h_k & h_{k-1} & \cdots & h_0 & 0 & 0 & \cdots & 0 \\
+0 & h_k & h_{k-1} & \cdots & h_0 & 0 & \cdots & 0 \\
+\vdots & & \ddots & & & \ddots & & \vdots \\
+0 & \cdots & 0 & h_k & h_{k-1} & \cdots & & h_0
+\end{bmatrix}
+\]
+
 
 its gen matrix and check polynomial
 
@@ -69,6 +149,8 @@ zeros of a cyclic code
 
 \section{BCH Codes}
 
+For further reading, refer to sections 6.6 and 6.7 of \cite{vanlint1999}.
+
 Vandermonde matrix
 
 definition with primiate elt
@@ -78,6 +160,8 @@ narrow sense
 Berlekamps's Algorithm
 
 \section{Binary Goppa Codes}
+
+For further reading, refer to Chapter 9 of \cite{vanlint1999}.
 
 Let $\mathbb{F}_{2^m}$ be an extension of $\mathbb{F}_2$, 
 let the support, L $=(\alpha_1,...,\alpha_n)$ be a sequence of distinct elements
@@ -126,20 +210,6 @@ algorithm to recover $mS$. Then, finish with $m=(mS)S^{-1}$
 This provides security because the problem of decoding message from a 
 general linear code is an NP-hard problem. Security stems from privacy of the
 algebraic structure that produced the public key, G.
-
-\section{Bibliography for this section}
-
-Shabnam Jafarzade Mojaveri and Adel Khosravi, “The McEliece Cryptosystem After Nearly Five Decades: A Survey of Security, Cryptanalysis, and Future Directions,” Cryptology ePrint Archive, Paper 2026/1512, July 24, 2026, https://eprint.iacr.org/2026/1512.
-
-
-Nicholas J. Patterson. The algebraic decoding of Goppa codes. IEEE Transactions on
-Information Theory, 21(2):203–207, 1975.
-
-Canteaut, A., Sendrier, N. (2000). Cryptanalysis of the Original McEliece 
-Cryptosystem. In: Ohta, K., Pei, D. (eds) Advances in Cryptology — 
-ASIACRYPT’98. ASIACRYPT 1998. Lecture Notes in Computer Science, vol 1514. 
-Springer, Berlin, Heidelberg. \url{https://doi.org/10.1007/3-540-49649-1_16}
-
 
 
 

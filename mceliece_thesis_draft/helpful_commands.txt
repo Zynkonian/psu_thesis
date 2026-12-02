@@ -1,0 +1,4 @@
+pdflatex AnthonyKhuc-Dissertation.tex
+bibtex AnthonyKhuc-Dissertation
+pdflatex AnthonyKhuc-Dissertation.tex
+pdflatex AnthonyKhuc-Dissertation.tex
