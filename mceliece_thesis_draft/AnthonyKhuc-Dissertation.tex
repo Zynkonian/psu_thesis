@@ -110,14 +110,42 @@
 \usepackage{url}
 
 % http://www.tex.ac.uk/cgi-bin/texfaq2html?label=citesort
-\usepackage{cite}
+% \usepackage{cite}
 
 \usepackage{titlesec}
 
 \usepackage{comment}
 
 %Anthony added packages
+\usepackage{mathtools}
+\usepackage{enumitem}   
+%theorem environments
+\usepackage{amsthm}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lemma}[thm]{Lemma}
+\newtheorem{proposition}[thm]{Proposition}
+\newtheorem{corollary}[thm]{Corollary}
 
+\theoremstyle{definition}
+\newtheorem{definition}[thm]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[thm]{Remark}
+\newtheorem{note}[thm]{Note}
+
+\newtheoremstyle{examplestyle}
+  {\topsep}                  % space above
+  {\topsep}                  % space below
+  {\normalfont}              % body font
+  {0pt}                      % indent
+  {\itshape}                 % header font
+  {.}                        % punctuation after header
+  {5pt plus 1pt minus 1pt}   % space after header
+  {}                         % header spec (empty: "Example 1.3.2")
+
+\theoremstyle{examplestyle}
+\newtheorem{example}[thm]{Example}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Use of the hyperref package %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -422,7 +450,7 @@ Appendix-E/Appendix-E%
 % bibliography. LaTeX's standard stuff is shown below. If you
 % bibtex, then this section should look something like:
 	\begin{singlespace}
-	\bibliographystyle{amsplain}
+	\bibliographystyle{alpha}
 	\addcontentsline{toc}{chapter}{Bibliography}
 	\bibliography{Biblio-Database}
 	\end{singlespace}

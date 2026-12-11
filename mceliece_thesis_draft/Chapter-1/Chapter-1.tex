@@ -16,7 +16,7 @@ Then append that output to the original message: $101\mathbf{0}$. Now, if the th
 
 The construction of these codes become increasingly complex to provide stronger levels of correction and detection. For the context of Classic McEliece, we will only look at binary codes like used in the example above.
 
-Much of the the rest of this chapter comes from Hill \cite{hill1986} and van Lint \cite{vanlint1999}. At the beginning of each section, relevant chapters will listed for reference.
+The remainder of this chapter provides an overview of basic coding theory. We will only be listing brief context for the paper. For further reading, refer to Hill \cite{hill1986} and van Lint \cite{vanlint1999}. At the beginning of each section, relevant chapters will listed for reference.
 
 \section{Linear Codes}
 
@@ -24,30 +24,63 @@ For further reading, refer to Chapter 5 of \cite{hill1986} and Chapter 3 of \cit
 
 
 
-A binary linear $[n,k,d]$ code $C$ is a subspace the vector space $\mathbb{F}_2^n$, the set of binary words of length $n$ with entries from $\mathbb{F}_2=\{0,1\}$, where the elements of $C$ are called codewords and $d$ is the minimum Hamming distance between distinct codewords. The dimension of the subspace is $k$. 
+\begin{definition}\label{def:lc}
+    A binary linear $[n,k,d]$ code $C$ is a subspace of the vector space $\mathbb{F}_2^n$, the set of binary words of length $n$ with entries from $\mathbb{F}_2=\{0,1\}$. The elements of $C$ are called codewords and $d$ is the minimum Hamming distance between distinct codewords. The dimension of the subspace is $k$. 
+\end{definition}
 
-\textbf{Example 1.3.1:} A $[3,2,2]$ binary code can be defined with the following codewords:
-\[000, 110, 011, 101\]
-The generator matrix of a linear code, $C$, is a $k \times n$ matrix, $G$, whose rows form a basis for the $C$. Since $C$ is the row space of $G$, the matrix $G$ defines $C$. However, conversely, $G$ is not unique, but two generator matricies of $C$ differ by row operations.
+\begin{example}\label{ex:lincode}
+    A $[3,2,2]$ binary code can be defined with the following codewords:
+    \[\{000, 110, 011, 101\}\]
+\end{example}
 
-\textbf{Example 1.3.2:} For the code in $\bold{1.3.1}$, the associated generator matrix is:
+\begin{definition}\label{def:gen}
+    The generator matrix of a linear code, $C$, is a $k \times n$ matrix, $G$, whose rows form a basis for the $C$. Since $C$ is the row space of $G$, the matrix $G$ defines $C$. However, conversely, $G$ is not unique, but two generator matricies of $C$ differ by row operations.
+\end{definition}
+\begin{example}
+For the code in Definition~\ref{def:lc}, the associated generator matrix is:
 $$\begin {bmatrix}
 1 & 1 & 0 \\
 0 & 1 & 1
 \end{bmatrix}$$
-The parity-check matrix of a code, $C$, is a $n-k \times n$ matrix satisfying $GH^T=0$. Like the generator matrix, the parity-check matrix also defines the code and is also the generator matrix of the dual code of $C$. For any $x \in C$, it must satisfy $xH^T = 0$.
+\end{example}
+\begin{definition}\label{def:pcm}
+    The parity-check matrix of a code, $C$, is a $n-k \times n$ matrix satisfying $GH^T=0$. Like the generator matrix, the parity-check matrix also defines the code and is also the generator matrix of the dual code of $C$. For any $x \in C$, it must satisfy $xH^T = 0$.
+\end{definition}
 
-\textbf{Example 1.3.3:} For the code in \textbf{1.3.1} The associated parity-check matrix is:
+
+\begin{example}
+For the code in \ref{ex:lincode} The associated parity-check matrix is:
 $$\begin {bmatrix}
 1 $ 1 $ 1
 \end{bmatrix}$$
+\end{example}
 
-Linear codes can detect up to $t = \lfloor\frac{(d-1)}{2} \rfloor$ errors. Any codeword, $x$, can be modified by some error vector $e$, so the recieved vector is $y = x + e$. Any word's syndrome, s, is defined as:
+
+Linear codes can detect up to $t = \lfloor\frac{(d-1)}{2} \rfloor$ errors. Any codeword, $x$, can be modified by some error vector $e$, so the recieved vector is $y = x + e$.
+
+\begin{definition}
+The syndrome of a word $x \in C$, s, is defined as: 
 \[s = yH^T = (x+e)H^T = xH^T + eH^T = eH^T \]
-with $Hx^T = 0$ because $GH^T=0$. A key fact is that the syndrome of any word is dependent on only the error vector. Then, using an efficient decoding algorithm, such as syndrome decoding, $e$ can be recovered, allowing the recipient to compute:
+with $xH^T = 0$ because $GH^T=0$.
+\end{definition} 
+A key fact is that the syndrome of any word is dependent on only the error vector. Then, using an efficient decoding algorithm, such as syndrome decoding, $e$ can be recovered, allowing the recipient to compute:
 \[x = y - e\]
 
-Most of the types of codes used in code-based cryptography are types of linear codes, which each have their own decoding algorithms that are dependent on the algbraic construction of the code. In coding theory, this allows the code to correct more errors than the a basic linear code. 
+An important class of codes we will reference later are Hamming codes.
+\begin{definition}[{\cite[Hamming Code Definition]{hill1986}}]\label{def:hamming}
+    Let $r$ be a positive integer and let $H$ be an $r \times (2^r-1)$ matrix whose columns are the distinct non-zero vectors of $V(r,2)$. Then the code having H as its parity-check matrix is called a \textit{binary Hamming code} and is denoted by $Ham(r,2)$.
+\end{definition}
+
+\begin{thm}[{\cite[Hamming Distance]{hill1986}}]\label{thm:hamming}
+    The binary Hamming code $Ham(r,2)$, for $r \geq 2$,
+    \begin{enumerate}[noitemsep, topsep=2pt, parsep=0pt]
+        \item is a $[2^r-1, 2^r-1-r]-code$;
+        \item has minimum distance 3 hence is single-error-correcting;
+        \item is a perfect code.
+    \end{enumerate}
+\end{thm}
+
+Most the codes used in code-based cryptography are types of linear codes, which each have their own decoding algorithms that are dependent on the algbraic construction of the code. In coding theory, these algorithms allow for stronger and quicker error correction. 
 Without knowledge of the efficient decoding algorithm, finding the error vector of a word is extremely difficult to find. In particular, McEliece proved this generic decoding problem to be NP-complete \cite{cryptoeprint:2026/1512}. Code-based cryptography uses this provide security.
 
 In a cryptosystem, a sender takes their message and intentionally adds an error. The inteneded recipient then uses a hidden efficient decoding algorithm to undo the error. An attacker who sniffs the message has two options: find the error vector through generic decoding or find the secret algebraic structure of the code. 
@@ -55,50 +88,68 @@ In a cryptosystem, a sender takes their message and intentionally adds an error.
 \section{Binary Cyclic Codes}
 
 For further reading, refer to Chapter 12 of \cite{hill1986} and Chapter 6 of \cite{vanlint1999}
-
+\begin{definition}
 A code $C$ is cyclic if $C$ is a linear code and any cyclic shift of a codeword is also a codeword, i.e.
 \[a_0a_1 \cdots a_{n-1} \in C \Rightarrow a_{n-1}a_0a_1 \cdots a_{n-2} \in C\] 
-for $a_i \in \mathbb{F}_2$.
+\end{definition}
 
-\textbf{Example 1.4.1:} In actuality, the code in \textbf{Ex. 1.3.1} is cyclic:
+
+\begin{example}
+In actuality, the code in \ref{ex:lincode} is cyclic:
 \[000, 110, 011, 101\]
+\end{example} 
 
-Cyclic codes are a base example of using an algebraic structure to construct a code. To do this, we will be drawing an isomorphism from the vectors to quotient ring of polynomials. 
+Cyclic codes are a basic example of using an algebraic structure to construct a code. To do this, we will be drawing an isomorphism from the vector space to a quotient ring of polynomials. 
+\begin{definition}
+    Let $\mathbb{F}_2[x]$ be a ring of polynomials with elements of $\mathbb{F}_2$ as coefficients.
+\end{definition}
+ $\mathbb{F}_2$ is analogous in many ways to the ring of integers $\mathbb{Z}$. In the same way we can take the integers modulo some fixed integer n to get the ring, $\mathbb{Z}/n\mathbb{Z}$, we can do the same by taking $\mathbb{F}_2[x]$ modulo some fixed polynomial $f(x)$. 
 
-Let $\mathbb{F}_2[x]$ be a ring of polynomials with elements of $\mathbb{F}_2$ as coefficents. $\mathbb{F}_2$ is analogous in many ways to the ring of integers $\mathbb{Z}$. In the same way we can take the integers modulo some fixed integer n to get the ring, $\mathbb{Z}/n\mathbb{Z}$, we can do the same by taking $\mathbb{F}_2[x]$ modulo some fixed polynomial $f(x)$, denoted $\mathbb{F}_2[x]/f(x)$
+Using the polynomial division algorithm, we take any polynomial $a(x)$ in $\mathbb{F}_2[x]$ modulo $f(x)$ to find an unique polynomial $r(x)$ of degree less than $deg f(x)$. This is symbolized by:
+\[ r(x) \equiv a(x) \pmod{f(x)} \]
 
-Using the polynomial division algorithm, we take any polynomial $a(x)$ in $\mathbb{F}_2[x]$ modulo $f(x)$ to find an unique polynomial $r(x)$ of degree less than deg $f(x)$. This is symbolized by
-\[ r(x) \equiv a(x) \bmod{f(x)} \]
+The quotient ring, $\mathbb{F}_2[x]/f(x)$, is the set of polynomials less than $f(x)$ with the following normal addition and multiplication rules, but the result is taken modulo $f(x)$ using polynomial division.
 
-For reasons we will soon dive into, the ring $\mathbb{F}_2[x]/(x^n-1)$ will soon prove itself to be useful when working with cyclic codes.
+\begin{definition}
+Let $F$ be any field. A polynomial $f(x)$ is \textit{reducible} over $F$ if there are $a(x), b(x) \in F$ such that $f(x) = a(x)b(x)$, where deg $a(x)$ and deg $b(x)$ are both smaller than deg f$(x)$. 
+\end{definition}
+\begin{remark}
+Over any field, $x^n - 1 = (x - 1)(x^{n-1} + x^{n-2} + \cdots + x + 1)$, making it reducible over $\mathbb{F}_2$.
+\end{remark}
 
-Let $f(x)$ be a polynomial in $\mathbb{F}_2[x]/(x^n-1)$ and let $\langle f(x) \rangle$ denote the subset of $\mathbb{F}_2[x]/(x^n-1)$ consisting of all the multiples of $f(x)$ modulo $x^n-1$. This is called the code generated by $f(x)$.
+When choosing a specific $f(x)$ to divide by, we want specific properties to model a cyclic shift. In the ring $\mathbb{F}_2[x]/(x^n-1)$ of polynomials modulo $x^n-1$, \[x^n \equiv 1 \pmod{x^n-1}\]
+so any polynomial of degree greater than $n$ can easily be reduced without the need for long division: for instance, $x^{n+1}$ by $x$, $x^{n+2}$ by $x^2$, and $x^{n+3}$ by $x^3$. 
 
-$f(x)$ is reducible over F if there are $a(x), b(x) \in \mathbb{F}_2[x]$ such that $f(x) = a(x)b(x)$, where deg $a(x)$ and deg $b(x)$ are both smaller than deg f$(x)$. It is a crucial fact that over any field, $x^n - 1 = (x - 1)(x^{n-1} + x^{n-2} + \cdots + x + 1)$, making it reducible under $\mathbb{F}_2$.
+Let the vector $a_0 a_1 \cdots a_{n-1}$ in $\mathbb{F}_2^n$ be the polynomial:
+\[ a(x) = a_0 + a_1 x + a_2 x^2 + \cdots + a_{n-1} x^{n-1} \]
+in $\mathbb{F}_2[x]/(x^n-1)$.
+Now simultaniously, we will look at the code as a subset of $\mathbb{F}_2^n$ and $\mathbb{F}_2[x]/(x^n-1)$ because they are finite vector spaces of identical dimension, $n$. Because of this isomorphism, addition and multiplication in $\mathbb{F}_2[x]/(x^n-1)$ is the same as vector addition and multiplication in $\mathbb{F}_2^n$. Then, take $a(x) \cdot x$:
+\[
+\begin{aligned}
+    a(x) \cdot x &= a_0 x + a_1 x^2 + a_2 x^3 + \cdots + a_{n-2} x^{n-1} + a_{n-1} x^n \\
+    &=a_{n-1} + a_0 x + a_1 x^2 + \cdots + a_{n-2} x^{n-1}
+\end{aligned}
+\]
+This then corresponds to the vector $a_{n-1} a_0 a_1 \cdots a_{n-2}$. Thus, we have it that multiplying by $x$ performs a cyclic shift on a word.   
 
+\begin{thm}\label{thm:cyclic}
+    A code $C$ in $\mathbb{F}_2[x]/(x^n-1)$ is a cyclic code if and only if $C$ satisfies the following two conditions:
+    \begin{enumerate}
+        \item $a(x), b(x) \in C \Rightarrow a(x) + b(x) \in C$
+        \item $a(x) \in C$ and $r(x) \in R_n \Rightarrow r(x)\,a(x) \in C$.
+    \end{enumerate}
+\end{thm}
 
+We will now use this to look for a way of constructing examples of cyclic codes.
+\begin{definition}
+Let $f(x)$ be a polynomial in $\mathbb{F}_2[x]/(x^n-1)$ and let $\langle f(x) \rangle$ denote the subset of $\mathbb{F}_2[x]/(x^n-1)$ consisting of all the multiples of $f(x)$ modulo $x^n-1$. This is called the code \textit{generated} by $f(x)$.
+\end{definition}
 
-Now tie back to cyclic codes...
+Since $R = \mathbb{F}_2[x]/(x^n-1)$ is a principal ideal ring, every cyclic code $C$ equals $\langle g(x) \rangle$ for a unique monic $g(x)$ of lowest degree in $C$. This $g(x)$ is the \emph{generator polynomial}, and it divides $x^n-1$. Conversely, each monic divisor of $x^n-1$ generates a cyclic code of dimension $n - \deg g$. So cyclic codes of length $n$ correspond bijectively to monic divisors of $x^n-1$ in $\mathbb{F}_2[x]$. Factoring $x^n-1$ into irreducibles in $\mathbb{F}_2[x]$ then gives a method of enumerating them: list the products of subsets of the irreducible factors.
 
-If C is ideal in the field thing and c(x), then xc(x) is also a codeword --> talk about the properties of ideals
+\begin{example}
 
-By the lattice isomorphism for rings, the number of ideals of  $\mathbb{F}_2[x]/(x^n-1)$ corresponds to the number of ideals containing $x^n-1$
-
-pivot this into a method for now enumerating the codes.
-
-
-Let $\mathbb{F}_2[x]/(x^n-1)$ be a quotient ring of polynomials. 
-
-
-
-
-For any $f(x) \in \mathbb{F}_2[x]/(x^n-1)$, the set $\langle f(x) \rangle$ is the code generated by $f(x)$, and $f(x)$ is the generator polynomial. The code then consists of all of the multiples of $f(x)$ modulo $x^n-1$. 
-
-
-
-
-
-\textbf{Example 1.4.2:} We can use these facts to find every binary cyclic code of length 3.
+We can use these facts to find every binary cyclic code of length 3.
 \[
 \begin{tabular}{|l|l|l|}
 \hline
@@ -111,38 +162,38 @@ $x^3 - 1 \equiv 0$ & \{$0$\} & \{000\} \\
 \hline
 \end{tabular}
 \]
-From this formulaion, we can see that $\textbf{Ex. 1.4.1}$ is the code generated by $x+1$.
+\end{example}
+\begin{remark}
+Importantly, a cyclic code is determined by its generator polynomial, $g(x)$.
+\end{remark}
 
-For a cyclic code $C$ generated by the following polynomial:
+Next, we look at how the zeros of a cyclic code give us information about the minimum distance of the code, which in turn, gives how many errors the code can correct. 
+
+\begin{definition}[{\cite[Extention Field Definition]{dummit2004}}]
+    If $K=\mathbb{F}_{2^m}$ is a field containing the subfield $F=\mathbb{F}_2$, then K is said to be an \textit{extension field} of $F$.
+\end{definition}
+
+The zeros of $x^n-1$ generally do not lie in $\mathbb{F}_2$ itself. Over $\mathbb{F}_2$ there are only two elements, $0$ and $1$, so a polynomial over $\mathbb{F}_2$ can have zeros only among these. 
+
+\begin{example}
+When $n=7$,
 \[
-g(x)=g_0+g_1x+\cdots+g_rx^r
+  x^7-1=(x+1)(x^3+x+1)(x^3+x^2+1)
 \]
-of degree r. Then, the dimension of $C$ is $k = n-r$ and has the following generator matrix:
-\[
-G = \begin{bmatrix}
-g_0 & g_1 & g_2 & \cdots & g_r & 0 & 0 & \cdots & 0 \\
-0 & g_0 & g_1 & g_2 & \cdots & g_r & 0 & \cdots & 0 \\
-0 & 0 & g_0 & g_1 & g_2 & \cdots & g_r & \cdots & 0 \\
-\vdots & \vdots & & \ddots & & & \ddots & & \vdots \\
-0 & 0 & \cdots & 0 & g_0 & g_1 & g_2 & \cdots & g_r
-\end{bmatrix}
-\]
-Since $g(x)$ is a divisor of $x^n-1$, we have a check polynomial is $h(x)$ such that:
-\[x^n-1 = g(x)h(x)\]
-This leads us into the definition of the parity-check matrix of this code:
-\[
-H = \begin{bmatrix}
-h_k & h_{k-1} & \cdots & h_0 & 0 & 0 & \cdots & 0 \\
-0 & h_k & h_{k-1} & \cdots & h_0 & 0 & \cdots & 0 \\
-\vdots & & \ddots & & & \ddots & & \vdots \\
-0 & \cdots & 0 & h_k & h_{k-1} & \cdots & & h_0
-\end{bmatrix}
-\]
+over $\mathbb{F}_2$, and the two cubic factors have no roots in $\mathbb{F}_2$. Their zeros exist only in a larger field.
+\end{example}
 
 
-its gen matrix and check polynomial
+Choose $m$ with $n \mid 2^m-1$. Then, the extension field $\mathbb{F}_{2^m}$ contains a primitive $n$-th root of unity $\alpha$, meaning $\alpha$ has multiplicative order exactly $n$. The extension is needed for naming the zeros of the code. The defining set $Z=\{\,i\in\mathbb{Z}_n : g(\alpha^i)=0\,\}$ requires an element $\alpha$ at which polynomials can be evaluated.
 
-zeros of a cyclic code
+The code itself remains binary. Its codewords are polynomials over $\mathbb{F}_2$, and the parity-check matrix built from powers of $\alpha$ has entries in $\mathbb{F}_{2^m}$. 
+
+\begin{thm}\label{thm:cycliczeros}
+    Let $n \coloneqq (2^m-1)$ and let $\beta$ be a primitive $nth$ root of unity in $\mathbb{F}_{2^m}$, let $(m, 1) = 1$. The cyclic code:
+    \[ C \coloneqq \{c(x) | c(\beta) = 0\} \]
+    is equivalent to the $[n,n-m]$ Hamming code over $\mathbb{F}_2$.
+
+\end{thm}
 
 
 
